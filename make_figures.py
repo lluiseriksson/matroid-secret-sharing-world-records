@@ -91,7 +91,7 @@ for ax, (p, title, items, ylim, gain_txt) in zip(axes, port_data):
         arrowprops=dict(arrowstyle="->", color="#c0392b", lw=0.9, connectionstyle="arc3,rad=-0.12"),
     )
 
-fig.suptitle("Strict Super-Additivity and World-Record Information Ratio Lower Bounds (Ingleton Linear Bound = 5/4 = 1.25)",
+fig.suptitle("Strict Coupling Synergy and World-Record Lower Bounds (Ingleton = 5/4; Linear = 4/3)",
              fontsize=10.5, fontweight="bold", y=0.99)
 fig.tight_layout(rect=[0, 0, 1, 0.94])
 fig.savefig(os.path.join(FIG_DIR, "fig1_record_progression.pdf"), bbox_inches="tight")
@@ -131,7 +131,7 @@ draw_box(
 # Center box: Base 8-var cone
 draw_box(
     3.58, 1.70, 2.84, 2.05,
-    r"Shared Base Cone $\bar{\Gamma}_8^* / G_8$",
+    r"Shared Base Cone $\Gamma_8 / G_8$ ($\supseteq \bar{\Gamma}_8^*/G_8$)",
     "8 variables: secret $S_0$ + shares $S_1,\\dots,S_7$\n"
     "Direct-sum $G_8$-symmetrization:\n"
     "$|G_8| = 24\\,(A),\\; 8\\,(F),\\; 4\\,(Q)$\n"
@@ -162,10 +162,10 @@ ax.text(6.635, 2.95, r"$\pi_8$", ha="center", va="bottom", fontsize=8.8, fontwei
 # Bottom box: Coupled Intersection vs Intractable 16-var Joint
 draw_box(
     0.70, 0.15, 8.60, 1.05,
-    r"Coupled Multi-Block Projection $\pi_8(B_1) \cap \pi_8(B_2)$ vs. Naive 16-Variable Joint Distribution",
-    "Naive joint copy requires $16$ variables ($2^{16}-1 = 65{,}535$ coordinates, intractable).   "
+    r"Coupled Projection $\mathcal{P}_{B_1} \cap \mathcal{P}_{B_2}$ vs. Joint 14-Variable (or Naive 16-Variable) Distribution",
+    "Joint construction requires $\\geq 14$ vars ($16{,}383$ coords; $16$ vars / $65{,}535$ coords naively).   "
     "Coupling $B_1$ and $B_2$ on $\\{0,\\dots,7\\}$ needs only\n"
-    "2,698 ($A$), 4,938 ($F$), 6,766 ($Q$) orbits, yielding exact integer Farkas proofs ($|S|=0$) strictly breaking single-block ceilings on all three ports.",
+    "2,698 ($A$), 4,938 ($F$), 6,766 ($Q$) LP vars, yielding 18 exact strong-duality integer certificates ($|S|=0$) strictly breaking both ceilings.",
     fc="#fdf2f2", ec="#c0392b", title_col="#9b1c1c"
 )
 
