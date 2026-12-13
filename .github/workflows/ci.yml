@@ -1,0 +1,47 @@
+name: Verify Matroid Secret-Sharing World Records
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+
+jobs:
+  python-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run pure-stdlib zero-float verifier (AST=(0,0,0,0))
+        run: python3 verify_matroid_ss_zero_float.py
+      - name: Install pytest and sympy
+        run: pip install --no-cache-dir pytest sympy
+      - name: Run pytest + SymPy cross-verification suite
+        run: pytest -q -W error test_matroid_ss.py
+
+  lean4-kernel-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Compile pure-Init Lean 4.36.0 proofs (-DwarningAsError=true) and audit axioms
+        run: |
+          cd lean
+          export LEAN_PATH="$PWD"
+          lean --version
+          lean -DwarningAsError=true -o MatroidSSCore.olean MatroidSSCore.lean
+          lean -DwarningAsError=true -o CertA.olean CertA.lean
+          lean -DwarningAsError=true -o CertF.olean CertF.lean
+          lean -DwarningAsError=true -o CertQ.olean CertQ.lean
+          lean -DwarningAsError=true -o MatroidSSWorldRecords.olean MatroidSSWorldRecords.lean
+          AUDIT=$(lean -DwarningAsError=true AuditAxioms.lean)
+          echo "$AUDIT"
+          if echo "$AUDIT" | grep -E "sorryAx|ofReduceBool|trustCompiler"; then
+            echo "FORBIDDEN AXIOM DETECTED"
+            exit 1
+          fi

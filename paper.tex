@@ -1,0 +1,425 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.35cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Gbar}{\bar{\Gamma}^*}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\port}{\operatorname{port}}
+\newcommand{\opt}{\operatorname{opt}}
+
+\title{\bfseries Resolution--Multiplicity Duality in Coupled Copy-Lemma Projections:\\
+Certified World-Record Information Ratio Lower Bounds for Non-Representable Rank-4 Matroid Secret-Sharing Ports}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish three simultaneous strict improvements over the standing lower bounds on the optimal secret-sharing information ratio $\sigma(\Gamma)$ for the classic non-representable rank-$4$ $8$-element matroid ports $A = \port(AG(3,2)')$, $F = \port(F_8)$, and $Q = \port(Q_8)$:
+\[
+  \sigma(A) \ge \frac{202}{177} \approx 1.14124, \qquad
+  \sigma(F) \ge \frac{25}{22} \approx 1.13636, \qquad
+  \sigma(Q) \ge \frac{67}{59} \approx 1.13559,
+\]
+improving the standing records of G\"urp\i nar (ISIT 2022; \emph{Kybernetika} 2024, Theorem~4.6) of $57/50$, $17/15$, and $17/15$, respectively.
+All three improvements stem from a single conceptual mechanism that we term \emph{Resolution--Multiplicity Duality in Coupled Copy-Lemma Projections}.
+Previous non-Shannon linear-programming bounds at $12$ variables faced an architectural dilemma: allocate the four auxiliary variables to a single unlumped $4$-variable copy (high coordinate resolution, multiplicity $m=1$, block $B_1$) or to two conditionally independent copies of lumped variable pairs (coarse pair resolution, multiplicity $m=2$, block $B_2$).
+Unifying both mechanisms in one joint distribution requires $16$ random variables ($2^{16}-1 = 65{,}535$ entropic coordinates), which is computationally intractable.
+Instead, we project $B_1$ and $B_2$ independently onto the shared $8$-variable base entropy cone $\Gbar_8 / \Aut(\Gamma)$, requiring only $2{,}698$ ($A$), $4{,}938$ ($F$), and $6{,}766$ ($Q$) symmetry-reduced variables.
+We prove a \emph{Strict Super-Additivity Theorem}: on every port $\Gamma \in \{A, F, Q\}$, the coupled optimum strictly exceeds both individual $12$-variable ceilings, $\opt(B_1 \cap B_2) > \max(\opt(B_1), \opt(B_2))$, certified unconditionally by six exact integer primal witnesses attaining the single-block optima ($57/50, 17/15$ on $A$; $17/15, 17/15$ on $F$; $26/23, 17/15$ on $Q$).
+Each lower bound is backed by a zero-slack exact integer Farkas dual certificate ($|S|=0$) using only bare-minimum Copy-Lemma marginal identity and conditional independence (no exchangeability axioms), independently verified across three layers: (i) a pure-stdlib zero-float Python verifier (\texttt{AST=(0,0,0,0)}) with $36$ planted negative controls, (ii) a \texttt{pytest}/\texttt{SymPy} rational cross-check suite, and (iii) standalone pure-\texttt{Init} Lean~4.36.0 kernel proofs with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the standard Lean core axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A secret-sharing scheme for an access structure $\Gamma \subseteq 2^{\mathcal{P}}$ on a finite set of participants $\mathcal{P}$ distributes a random secret $S_0$ (with $H(S_0) > 0$) into shares $(S_p)_{p \in \mathcal{P}}$ so that every \emph{authorized} coalition $V \in \Gamma$ uniquely reconstructs $S_0$ ($H(S_0 \mid S_V) = 0$), whereas every \emph{unauthorized} coalition $V \notin \Gamma$ learns no information about $S_0$ ($H(S_0 \mid S_V) = H(S_0)$).
+The \emph{information ratio} of a scheme is $\max_{p \in \mathcal{P}} H(S_p)/H(S_0)$, and the \emph{optimal information ratio} $\sigma(\Gamma)$ is the infimum of this ratio over all finite discrete secret-sharing schemes realizing $\Gamma$~\cite{beimel2011secret}.
+
+A foundational theorem of Brickell and Davenport~\cite{brickell1991classification} and Mat\'u\v{s}~\cite{matus1999matroid} links ideal secret sharing ($\sigma(\Gamma) = 1$) to matroid ports: if $\sigma(\Gamma) = 1$, then $\Gamma$ must be the port of a matroid $M$ on ground set $E = \{0\} \cup \mathcal{P}$ (where minimal authorized sets are $C \setminus \{0\}$ for circuits $C \ni 0$ of $M$), whereas every non-matroid access structure satisfies $\sigma(\Gamma) \ge 3/2$~\cite{marti2010secret}.
+Every matroid on at most $7$ elements is linearly representable over some field and therefore admits an ideal linear scheme ($\sigma(\Gamma) = 1$).
+The smallest non-trivial frontier occurs at $8$ elements ($7$ participants plus the secret), where the classic non-representable rank-$4$ matroids from Oxley's catalogue~\cite{oxley2011matroid} (the V\'amos matroid $V_8$, the relaxed affine geometry $AG(3,2)'$, $F_8$, and $Q_8$) produce eight non-isomorphic access structures whose exact optimal information ratios remain open~\cite{farras2020improving,gurpinar2019use,gurpinar2022bounds,gurpinar2024bounds}.
+
+Because all Shannon information inequalities hold for every matroid rank function, Shannon inequalities alone yield only the trivial bound $\sigma(\Gamma) \ge 1$ on every matroid port.
+Proving any non-trivial lower bound $\sigma(\Gamma) > 1$ therefore requires \emph{non-Shannon information inequalities}, initiated by Zhang and Yeung~\cite{zhang1998characterization} and generalized via the Copy Lemma~\cite{dougherty2011nonshannon,gurpinar2019use}.
+Following Beimel, Livne, and Padr\'o~\cite{beimel2008matroids} and Metcalf-Burton~\cite{metcalf2011improved} on the V\'amos ports, Farr\`as, Kaced, Mart\'{\i}n, and Padr\'o~\cite{farras2020improving} used the Ahlswede--K\"orner (AK) lemma to prove the first non-trivial lower bounds for the seven non-V\'amos $8$-element matroid ports $A, A^*, F, F^*, \hat{F}, Q, Q^*$ (obtaining $9/8 = 1.125$ on $A, F, Q$).
+G\"urp\i nar~\cite{gurpinar2022bounds,gurpinar2024bounds} subsequently advanced all seven records using $12$-variable Copy-Lemma linear programs combined with automorphism-group symmetry reductions, establishing $\sigma(A) \ge 57/50 = 1.14$ and $\sigma(F), \sigma(Q) \ge 17/15 = 1.1333\ldots$ (Theorem~2 of~\cite{gurpinar2022bounds}; Theorem~4.6 of~\cite{gurpinar2024bounds}).
+For linear schemes (which obey the Ingleton inequality~\cite{ingleton1971representation}), all seven ports satisfy $\sigma_{\mathrm{lin}}(\Gamma) \ge 5/4 = 1.25$~\cite{farras2020improving}, leaving a wide gap between known general non-Shannon lower bounds and the linear threshold.
+
+\subsection{Contributions}
+In this paper, we break the standing general information-ratio lower bounds on three of these seven benchmark ports simultaneously ($A$, $F$, and $Q$), identify the structural mechanism behind the improvements, and deliver fully machine-certified exact proofs in Lean~4.36.0.
+
+\begin{theorem}[Certified World-Record Lower Bounds for $A$, $F$, and $Q$]
+\label{thm:main}
+For the non-representable rank-$4$ $8$-element matroid ports $A = \port(AG(3,2)')$, $F = \port(F_8)$, and $Q = \port(Q_8)$ (defined explicitly in Section~\ref{sec:prelim}), every finite discrete secret-sharing scheme satisfies:
+\begin{align}
+  \sigma(A) &\ge \frac{202}{177} = 1.1412429378\ldots \quad \Big(\text{strictly improving } \frac{57}{50} = 1.14000,\; \Delta = +\frac{11}{8850}\Big), \label{eq:boundA}\\
+  \sigma(F) &\ge \frac{25}{22} = 1.1363636363\ldots \quad \Big(\text{strictly improving } \frac{17}{15} = 1.13333\ldots,\; \Delta = +\frac{1}{330}\Big), \label{eq:boundF}\\
+  \sigma(Q) &\ge \frac{67}{59} = 1.1355932203\ldots \quad \Big(\text{strictly improving } \frac{17}{15} = 1.13333\ldots,\; \Delta = +\frac{2}{885}\Big). \label{eq:boundQ}
+\end{align}
+\end{theorem}
+
+\begin{theorem}[Strict Super-Additivity of Resolution--Multiplicity Coupling]
+\label{thm:superadd}
+For each $\Gamma \in \{A, F, Q\}$, let $B_1$ denote the $12$-variable single-copy unlumped Copy-Lemma relaxation (fine coordinate resolution, multiplicity $m=1$) and $B_2$ the $12$-variable two-copy lumped-pair relaxation (coarse pair resolution, multiplicity $m=2$) defined in Section~\ref{sec:rm-duality}.
+Then the coupled multi-block projection onto the shared $8$-variable base entropy cone strictly outperforms both individual $12$-variable blocks:
+\begin{align*}
+  A:\quad & \opt(B_1 \cap B_2) = \frac{202}{177} > \max\!\Big(\opt(B_1) = \frac{57}{50},\; \opt(B_2) = \frac{17}{15}\Big),\\
+  F:\quad & \opt(B_1 \cap B_2) = \frac{25}{22} > \max\!\Big(\opt(B_1) = \frac{17}{15},\; \opt(B_2) = \frac{17}{15}\Big),\\
+  Q:\quad & \opt(B_1 \cap B_2) = \frac{67}{59} > \max\!\Big(\opt(B_1) = \frac{26}{23},\; \opt(B_2) = \frac{17}{15}\Big).
+\end{align*}
+Each single-block ceiling is certified unconditionally by an exact nonnegative integer primal polymatroid witness satisfying every elementary Shannon inequality and Copy-Lemma equality of its block.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Historical progression of general lower bounds on the optimal secret-sharing information ratio $\sigma(\Gamma)$ for the three matroid ports $A$, $F$, and $Q$, compared with individual $12$-variable Copy-Lemma block ceilings and the linear (Ingleton) bound $5/4$.}
+\label{tab:progression}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{lcccccc}
+\toprule
+Port & FKMP 2020 & G\"urp\i nar 2022/24 & Solo $B_1$ & Solo $B_2$ & \textbf{Coupled $B_1 \cap B_2$} & Linear \\
+$\Gamma$ & (AK~\cite{farras2020improving}) & (Thm~4.6~\cite{gurpinar2024bounds}) & ($1$-copy) & ($2$-copy) & \textbf{(This Work)} & (Ingleton) \\
+\midrule
+$A = \port(AG(3,2)')$ & $9/8$ & $57/50 = 1.14000$ & $57/50$ & $17/15$ & $\mathbf{202/177 \approx 1.14124}$ & $5/4$ \\
+$F = \port(F_8)$      & $9/8$ & $17/15 \approx 1.13333$ & $17/15$ & $17/15$ & $\mathbf{25/22 \approx 1.13636}$   & $5/4$ \\
+$Q = \port(Q_8)$      & $9/8$ & $17/15 \approx 1.13333$ & $26/23$ & $17/15$ & $\mathbf{67/59 \approx 1.13559}$   & $5/4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:progression} and Figure~\ref{fig:progression} place our bounds in their exact historical context.
+Strikingly, G\"urp\i nar~\cite{gurpinar2024bounds} had already discovered block $B_1$ for $A$ and $F$ and block $B_2$ for $Q$, but treated each port with a single $12$-variable copy construction.
+On $A$ and $F$, solo $B_1$ gave $57/50$ and $17/15$, while on $Q$, solo $B_1$ only yielded $26/23 < 17/15$, forcing the switch to lumped $2$-copy $B_2$.
+Our Theorem~\ref{thm:superadd} shows that $B_1$ and $B_2$ impose \emph{complementary, non-redundant} projections onto $\Gbar_8$: their intersection strictly beats both single-block optima on all three ports without ever forming the intractable $16$-variable joint distribution.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_record_progression.pdf}
+\caption{Progression of certified lower bounds on $\sigma(\Gamma)$ for $A$, $F$, and $Q$, illustrating the strict super-additive jump of the coupled projection $B_1 \cap B_2$ over both single-block $12$-variable ceilings $B_1$ and $B_2$ (dashed horizontal line).}
+\label{fig:progression}
+\end{figure}
+
+\section{Preliminaries and Matroid Port Definitions}
+\label{sec:prelim}
+
+Throughout, random variables are finite and discrete, and $H(\cdot)$ denotes Shannon entropy in bits.
+For a ground set of $n$ variables $\{0, 1, \dots, n-1\}$, we identify each nonempty subset $X \subseteq \{0, \dots, n-1\}$ with its $n$-bit integer mask $\sum_{i \in X} 2^i \in \{1, \dots, 2^n-1\}$, and set $h(\emptyset) = 0$.
+The \emph{Shannon cone} $\Gamma_n \subset \mathbb{R}_{\ge 0}^{2^n - 1}$ consists of all polymatroid rank functions $h$ satisfying the elementary Shannon inequalities:
+\begin{align}
+  h(\Omega \setminus \{i\}) &\le h(\Omega) && \forall i \in \Omega = \{0,\dots,n-1\} \quad \text{(monotonicity)}, \label{eq:mono}\\
+  h(A) + h(A \cup \{i,j\}) &\le h(A \cup \{i\}) + h(A \cup \{j\}) && \forall i < j,\; A \subseteq \Omega \setminus \{i,j\} \quad \text{(submodularity)}. \label{eq:submod}
+\end{align}
+Every entropic vector lies in $\Gamma_n^* \subseteq \Gamma_n$, and its closure is the convex cone $\Gbar_n$.
+
+\subsection{The Three Access Structures \texorpdfstring{$A$, $F$, and $Q$}{A, F, and Q}}
+We use the exact participant numbering $\{1,2,3,4,5,6,7\}$ (with secret $S_0$ at index $0$) of Farr\`as et al.~\cite{farras2020improving} and G\"urp\i nar~\cite{gurpinar2022bounds,gurpinar2024bounds}.
+Writing $ijk$ for $\{i,j,k\}$, the minimal authorized sets $\min(\Gamma)$ and automorphism groups $G_8 = \Aut(\Gamma) \le S_7$ (extended by fixing $0$) are:
+\begin{itemize}
+  \item \textbf{Port $A = \port(AG(3,2)')$} ($8$ minimal authorized sets, $|G_8| = 24$, $43$ base orbits):
+  \[
+    \min(A) = \{123,\; 145,\; 167,\; 246,\; 257,\; 347,\; 356,\; 1247\}.
+  \]
+  \item \textbf{Port $F = \port(F_8)$} ($9$ minimal authorized sets, $|G_8| = 8$, $75$ base orbits):
+  \[
+    \min(F) = \{123,\; 145,\; 167,\; 246,\; 257,\; 347,\; 356,\; 1247,\; 1256\}.
+  \]
+  \item \textbf{Port $Q = \port(Q_8)$} ($12$ minimal authorized sets, $|G_8| = 4$, $111$ base orbits):
+  \[
+    \min(Q) = \{123,\; 145,\; 167,\; 246,\; 257,\; 347,\; 1247,\; 1256,\; 1356,\; 2356,\; 3456,\; 3567\}.
+  \]
+\end{itemize}
+A coalition $V \subseteq \{1,\dots,7\}$ is authorized ($V \in \Gamma$) iff it contains some $M \in \min(\Gamma)$.
+For any secret-sharing scheme $(S_0, S_1, \dots, S_7)$ realizing $\Gamma$ with max-share bound $R \ge \max_{1 \le k \le 7} H(S_k)$, the entropy vector $h(X) = H(S_X)$ satisfies:
+\begin{align}
+  h(\{k\}) &\le R && \forall k \in \{1,\dots,7\}, \label{eq:share}\\
+  h(V \cup \{0\}) - h(V) &= 0 && \forall V \in \Gamma, \label{eq:auth}\\
+  h(V \cup \{0\}) - h(V) - h(\{0\}) &= 0 && \forall V \notin \Gamma. \label{eq:unauth}
+\end{align}
+
+\subsection{The Copy Lemma (Bare-Minimum Form)}
+Let $O$ be a finite tuple of discrete random variables, let $Z \subseteq O$ be a conditioning subset, and let $X = (X_1, \dots, X_b)$ be a tuple of composite random variables where each $X_r = S_{B_r}$ is a subset (possibly a lumped pair) of variables in $O$.
+By the Copy Lemma~\cite{zhang1998characterization,dougherty2011nonshannon}, there exists a tuple $F = (F_1, \dots, F_b)$ defined on a joint probability space with $O$ such that $F$ is conditionally independent of $O$ given $Z$ and $(F, Z)$ has the same joint distribution as $(X, Z)$.
+Its entropy vector satisfies the bare-minimum linear constraints:
+\begin{align}
+  H(F_I, W) &= H(X_I, W) && \forall \emptyset \neq I \subseteq \{1,\dots,b\},\; \forall W \subseteq Z \quad \text{(marginal identity)}, \label{eq:copy-marg}\\
+  H(O, F) + H(Z) &= H(O) + H(F, Z) && \text{(conditional independence } I(F; O \setminus Z \mid Z) = 0\text{)}. \label{eq:copy-ci}
+\end{align}
+Remarkably, we verified empirically and proved via our exact dual certificates that \emph{exchangeability equalities} $H(F_I, X_J, W) = H(X_I, F_J, W)$ are completely unnecessary for all three world records (\eqref{eq:boundA}--\eqref{eq:boundQ}): equations~\eqref{eq:copy-marg}--\eqref{eq:copy-ci} alone suffice.
+
+\section{Resolution--Multiplicity Duality and Soundness of Multi-Block Coupling}
+\label{sec:rm-duality}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_rm_duality_architecture.pdf}
+\caption{Schematic of Resolution--Multiplicity Duality in Coupled Multi-Block Copy-Lemma Projections. Two separate $12$-variable Copy-Lemma extensions ($B_1$: fine coordinate resolution, multiplicity $1$; $B_2$: coarse pair resolution, multiplicity $2$) are coupled onto the shared $8$-variable $G_8$-symmetrized base entropy cone $\Gbar_8 / G_8$, bypassing the intractable $16$-variable joint distribution.}
+\label{fig:arch}
+\end{figure}
+
+Figure~\ref{fig:arch} illustrates our coupled projection architecture.
+On each port $\Gamma \in \{A, F, Q\}$, we partition the $8$ base variables into a $4$-variable conditioning set $Z$ and its $4$-variable complement $U = \{0,\dots,7\} \setminus Z$:
+\begin{itemize}
+  \item For $A$: $Z = \{1,2,5,6\}$, $U = \{0,3,4,7\}$, with lumped pairs $P_1 = \{0,3\}$ and $P_2 = \{4,7\}$.
+  \item For $F$ and $Q$: $Z = \{1,3,5,7\}$, $U = \{0,2,4,6\}$, with lumped pairs $P_1 = \{0,4\}$ and $P_2 = \{2,6\}$.
+\end{itemize}
+We define two $12$-variable Copy-Lemma blocks over the same base variables $\{0,\dots,7\}$:
+\begin{enumerate}
+  \item \textbf{Block $B_1$ (Fine Resolution, Multiplicity $m=1$):} Introduce $4$ auxiliary variables $(F_8, F_9, F_{10}, F_{11})$ as a single unlumped copy of the four individual variables of $U$ over $Z$ ($1$ copy step, $12$ variables total).
+  \item \textbf{Block $B_2$ (Coarse Pair Resolution, Multiplicity $m=2$):} Introduce two sequential copies of the lumped pair $(P_1, P_2)$ over $Z$: first $(Y^{(1)}_8, Y^{(1)}_9)$ copying $(P_1, P_2)$ over $Z$, and then $(Y^{(2)}_{10}, Y^{(2)}_{11})$ copying $(P_1, P_2)$ over $Z$ conditionally independently of $\{0,\dots,9\}$ ($2$ identical copy steps, $12$ variables total).
+\end{enumerate}
+
+\subsection{Direct-Sum Symmetrization and Subgroup Stabilization}
+A subtle technical point arises when combining symmetry reduction with multi-block coupling: the stabilizer subgroup $G_{B_i} \le G_8$ preserving block $B_i$ is in general a \emph{proper} subgroup of $G_8 = \Aut(\Gamma)$ (for instance, on $A$, $|G_8| = 24$ while $|G_{B_1}| = 8$).
+If one averaged an un-symmetrized extension $h^{(1)}$ over $G_{B_1}$ directly, its base marginal on $\{0,\dots,7\}$ would be the $G_{B_1}$-average rather than the $G_8$-average.
+We eliminate this potential gap completely via finite direct-sum symmetrization \emph{before} applying the Copy Lemma.
+
+\begin{lemma}[Direct-Sum $G_8$-Symmetrization]
+\label{lem:direct-sum}
+Let $S = (S_0, S_1, \dots, S_7)$ be any finite discrete secret-sharing scheme realizing $\Gamma$ with $H(S_0) = h_0 > 0$ and $\max_{1 \le k \le 7} H(S_k) \le R$.
+Let $\{S^{(g)} : g \in G_8\}$ be $|G_8|$ mutually independent copies of $S$, and define the product random vector $\widetilde{S} = (\widetilde{S}_0, \dots, \widetilde{S}_7)$ by
+\[
+  \widetilde{S}_i := \big(S^{(g)}_{g(i)}\big)_{g \in G_8}, \qquad i \in \{0, 1, \dots, 7\}.
+\]
+Then $\widetilde{S}$ is a finite discrete secret-sharing scheme realizing $\Gamma$ whose entropy function $h_0(X) := H(\widetilde{S}_X)$ is identically $G_8$-invariant ($h_0(g(X)) = h_0(X)$ for all $g \in G_8$), with $h_0(\{0\}) = |G_8|\,H(S_0)$ and $\max_{1 \le k \le 7} h_0(\{k\}) \le |G_8|\,R$.
+\end{lemma}
+\begin{proof}
+By mutual independence of the $|G_8|$ copies, $H(\widetilde{S}_X) = \sum_{g \in G_8} H(S_{g(X)})$ for every $X \subseteq \{0,\dots,7\}$.
+Since $G_8$ is a group fixing $0$ and mapping authorized sets to authorized sets (and unauthorized sets to unauthorized sets), $H(\widetilde{S}_{g'(X)}) = \sum_{g \in G_8} H(S_{(g \circ g')(X)}) = H(\widetilde{S}_X)$ for all $g' \in G_8$.
+Equations~\eqref{eq:auth}--\eqref{eq:unauth} hold term-by-term for every $g \in G_8$, so they hold for the sum, and $H(\widetilde{S}_k) = \sum_{g \in G_8} H(S_{g(k)}) \le |G_8|\,R$.
+\end{proof}
+
+\begin{lemma}[Pure-Shannon $\tau$-Swap Invariance for Two Sequential Copies]
+\label{lem:tau-swap}
+Let $h$ be any polymatroid on $(X, Y^{(1)}, Y^{(2)}, Z)$ satisfying the two sequential conditional independence equalities $I(Y^{(1)}; X \mid Z) = 0$ and $I(Y^{(2)}; X, Y^{(1)} \mid Z) = 0$.
+Then $h$ automatically satisfies the swapped equalities $I(Y^{(2)}; X \mid Z) = 0$ and $I(Y^{(1)}; X, Y^{(2)} \mid Z) = 0$.
+\end{lemma}
+\begin{proof}
+Adding the two hypotheses cancels $h(X Y^{(1)} Z)$ and yields the manifestly $(Y^{(1)}, Y^{(2)})$-symmetric identity
+\[
+  h(X Y^{(1)} Y^{(2)} Z) + 2h(Z) = h(X Z) + h(Y^{(1)} Z) + h(Y^{(2)} Z).
+\]
+Rearranging gives $I(Y^{(2)}; X \mid Z) + I(Y^{(1)}; X, Y^{(2)} \mid Z) = 0$.
+By submodularity~\eqref{eq:submod}, both conditional mutual informations are nonnegative, so both vanish identically.
+(Formally proved in Lean~4 as \texttt{MatroidSS.two\_copy\_ci\_swap\_invariant}.)
+\end{proof}
+
+\begin{proposition}[Soundness of Coupled Multi-Block Symmetry Reduction]
+\label{prop:coupling}
+Let $\widetilde{S}$ be the $G_8$-invariant finite discrete scheme of Lemma~\ref{lem:direct-sum}.
+Applying the Copy Lemma independently to $\widetilde{S}$ produces $12$-variable discrete extensions realizing $B_1$ and $B_2$ whose restrictions to $\{0,\dots,7\}$ both equal $h_0$.
+Let $G_{B_1}$ be the group of permutations of $\{0,\dots,11\}$ induced by elements of $G_8$ stabilizing $Z$ and permuting $U$, and let $G_{B_2}$ be the group generated by elements of $G_8$ stabilizing $Z$ and $\{P_1, P_2\}$ together with the copy-swap involution $\tau = (8\;10)(9\;11)$ fixing $\{0,\dots,7\}$.
+Averaging the entropy vector of $B_1$ over $G_{B_1}$ and the entropy vector of $B_2$ over $G_{B_2}$ yields a valid symmetry-invariant coupled triple $(h_0, \bar{h}^{(1)}, \bar{h}^{(2)})$ satisfying all Shannon inequalities~\eqref{eq:mono}--\eqref{eq:submod}, all bare-minimum Copy-Lemma equalities~\eqref{eq:copy-marg}--\eqref{eq:copy-ci}, and exact base coupling $\bar{h}^{(1)}|_{\{0..7\}} = \bar{h}^{(2)}|_{\{0..7\}} = h_0$, with unchanged ratio $R / H(S_0)$.
+\end{proposition}
+\begin{proof}
+Every $g \in G_{B_1}$ preserves monotonicity, submodularity, and~\eqref{eq:copy-marg}--\eqref{eq:copy-ci} for $B_1$.
+Every $g \in G_{B_2}$ preserves monotonicity, submodularity, marginal identity~\eqref{eq:copy-marg}, and, by Lemma~\ref{lem:tau-swap}, the pair of conditional independence equalities~\eqref{eq:copy-ci} for $B_2$.
+Crucially, for any $X \subseteq \{0,\dots,7\}$ and any $g \in G_{B_i}$, the restriction $g|_{\{0..7\}}$ lies in $G_8$ (with $\tau|_{\{0..7\}} = \mathrm{id}$).
+Because $h_0$ is already $G_8$-invariant, $h^{(i)}(g(X)) = h_0(g(X)) = h_0(X)$ for every $g \in G_{B_i}$, whence the average $\bar{h}^{(i)}(X) = \frac{1}{|G_{B_i}|} \sum_{g \in G_{B_i}} h^{(i)}(g(X))$ equals $h_0(X)$ identically.
+\end{proof}
+
+\begin{remark}[No $16$-Variable Joint Distribution Assumed]
+Proposition~\ref{prop:coupling} never assumes that $B_1$ and $B_2$ exist simultaneously on a single $16$-variable probability space with joint Shannon inequalities between $B_1$'s copies and $B_2$'s copies.
+Only the two separate $12$-variable extensions of the same $8$-variable distribution $\widetilde{S}$ are used, which is unconditionally guaranteed by two independent applications of the Copy Lemma.
+\end{remark}
+
+\section{Exact Integer Farkas Certificates and Primal Super-Additivity Witnesses}
+\label{sec:certificates}
+
+For each port $\Gamma \in \{A, F, Q\}$, Proposition~\ref{prop:coupling} yields an orbit-reduced linear program minimizing $R$ subject to $H(S_0) = 1$, share bounds~\eqref{eq:share}, access equalities~\eqref{eq:auth}--\eqref{eq:unauth}, and the coupled Shannon + Copy-Lemma constraints of $B_1$ and $B_2$.
+We solved each primal LP with HiGHS interior-point plus crossover, applied a dual $\ell_1$-sparsification simplex pass to isolate a compact active support, and reconstructed 100\% exact integer dual multipliers using exact rational arithmetic (direct exact reconstruction on $A$ and $F$, and full-rank exact rational RREF via \texttt{FLINT} \texttt{fmpq\_mat} on the $4{,}326 \times 3{,}933$ active system of $Q$).
+
+In every case, all non-negativity slacks vanished identically ($|S| = 0$), producing a homogeneous exact integer identity:
+\begin{equation}
+\label{eq:farkas}
+  D \cdot R - N \cdot h_0(\{0\})
+  \;=\;
+  \sum_{i \in \mathcal{I}} W_i \cdot (-a_i^\top h)
+  \;+\;
+  \sum_{j \in \mathcal{E}} U_j \cdot (e_j^\top h),
+\end{equation}
+where $D, N \in \mathbb{Z}_{>0}$ with $N/D \in \{202/177,\; 25/22,\; 67/59\}$, every inequality weight satisfies $W_i \in \mathbb{Z}_{>0}$ on a valid share bound, monotonicity, or submodularity constraint ($-a_i^\top h \ge 0$), every equality weight $U_j \in \mathbb{Z} \setminus \{0\}$ multiplies a valid access-structure, Copy-Lemma marginal/CI, or base-coupling equality ($e_j^\top h = 0$), and every single one of the $2{,}698$ ($A$), $4{,}938$ ($F$), and $6{,}766$ ($Q$) orbit columns cancels to exact integer $0$ (except $R$ to $+D$ and $h_0(\{0\})$ to $-N$).
+
+\begin{table}[t]
+\centering
+\caption{Exact integer Farkas dual certificate metrics and exact primal single-block witness denominators across $A$, $F$, and $Q$. All three dual certificates have zero non-negativity slack ($|S|=0$).}
+\label{tab:certs}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Port & Bound & $|G_8|$ & Orbits & $|G_{B_1}|,|G_{B_2}|$ & Scale & $|W|$ (active/total) & $|U|$ & $\max|W|$ & Primal $L_1, L_2$ \\
+\midrule
+$A$ & $202/177$ & $24$ & $2{,}698$ & $8, 16$ & $16$        & $1{,}156 / 33{,}190$  & $280$ & $10{,}127$        & $8{,}200,\; 30$ \\
+$F$ & $25/22$   & $8$  & $4{,}938$ & $8, 16$ & $28{,}600$  & $2{,}505 / 73{,}050$  & $446$ & $2{,}399{,}688$   & $60,\; 15$ \\
+$Q$ & $67/59$   & $4$  & $6{,}766$ & $4, 16$ & $221{,}156$ & $3{,}313 / 105{,}501$ & $620$ & $331{,}079{,}986$ & $276,\; 45$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_certificate_anatomy.pdf}
+\caption{Exact dual certificate anatomy across $A$, $F$, and $Q$. (a) Active positive inequality multipliers split cleanly across submodularity in $B_1$ and $B_2$, confirming both blocks carry substantial load. (b) Active equality rows by semantic class (access structure, Copy-Lemma marginal/CI, and base coupling).}
+\label{fig:anatomy}
+\end{figure}
+
+Table~\ref{tab:certs} and Figure~\ref{fig:anatomy} summarize the exact certificate anatomy.
+Notably, only $3.1\%$--$3.5\%$ of the elementary Shannon inequalities are active in each dual proof, and submodularity mass is distributed substantially across \emph{both} blocks:
+$686$ ($B_1$) vs.\ $461$ ($B_2$) on $A$;
+$1{,}092$ ($B_1$) vs.\ $1{,}400$ ($B_2$) on $F$; and
+$1{,}855$ ($B_1$) vs.\ $1{,}443$ ($B_2$) on $Q$.
+As confirmed by our planted negative controls (Section~\ref{sec:verification}), deleting either block immediately destroys dual feasibility.
+
+To establish Theorem~\ref{thm:superadd} unconditionally without floating-point solver tolerances, we also extracted six exact nonnegative integer primal polymatroid witnesses $x \in \mathbb{Z}_{\ge 0}^{n_{\text{solo}}}$ with common denominator $L$ attaining the individual single-block ceilings:
+\begin{itemize}
+  \item $A$: solo $B_1$ attains $9348/8200 = 57/50$; solo $B_2$ attains $34/30 = 17/15$.
+  \item $F$: solo $B_1$ attains $68/60 = 17/15$; solo $B_2$ attains $17/15$ ($L=15$).
+  \item $Q$: solo $B_1$ attains $312/276 = 26/23$; solo $B_2$ attains $51/45 = 17/15$.
+\end{itemize}
+Every primal witness is checked in exact integer arithmetic against \emph{all} elementary $12$-variable monotonicity and submodularity inequalities, all access-structure equalities, all Copy-Lemma marginal and CI equalities, and all base-coupling equalities of its block.
+
+\section{Three-Layer Independent Verification and Lean 4.36.0 Formalization}
+\label{sec:verification}
+
+All artifacts are released under the MIT license in the companion repository \url{https://github.com/lluiseriksson/matroid-secret-sharing-world-records} (tag \texttt{v1.0.0}) and audited across three completely independent verification layers.
+
+\subsection{Layer 1: Pure-Stdlib Zero-Float Verifier and Planted Negative Controls}
+The standalone script \texttt{verify\_matroid\_ss\_zero\_float.py} uses strictly Python standard-library modules (\texttt{ast}, \texttt{copy}, \texttt{fractions}, \texttt{hashlib}, \texttt{itertools}, \texttt{json}, \texttt{os}, \texttt{sys}) and runs an internal AST audit confirming \texttt{AST=(0,0,0,0)} (zero \texttt{float} literals, zero \texttt{float()} calls, zero numerical-library imports, zero \texttt{/} true-division operators).
+The exact SHA-256 prefixes of the certified JSON artifacts are \texttt{59607563ae348eff} (\texttt{cert\_A.json}, $127\,\text{KB}$), \texttt{e88f279aeaa57ed9} (\texttt{cert\_F.json}, $254\,\text{KB}$), and \texttt{03ac02a9c96804f8} (\texttt{cert\_Q.json}, $352\,\text{KB}$).
+Crucially, it never trusts opaque matrix row indices: it re-derives $\Aut(\Gamma)$, $G_{B_1}$, $G_{B_2}$, and all orbit maps from scratch from the minimal authorized sets, semantically validates every rule tag (\texttt{share\_bound}, \texttt{mono}, \texttt{submod}, \texttt{auth}, \texttt{unauth}, \texttt{copy\_marg}, \texttt{copy\_ci}, \texttt{couple}), checks exact integer column cancellation in~\eqref{eq:farkas}, and checks all six exact integer primal single-block witnesses against every elementary constraint.
+Twelve distinct planted negative controls (negative/zero weights, tampered target ratio or denominator, misclassified authorized/unauthorized set, invalid submodularity indices, tampered Copy-Lemma masks, dropped $B_1$ or $B_2$ weights, tampered primal witnesses) are executed on all three ports ($36/36$ mutations caught and rejected).
+
+\subsection{Layer 2: \texorpdfstring{\texttt{pytest}}{pytest} and Independent \texorpdfstring{\texttt{SymPy}}{SymPy} Cross-Verification}
+The test suite \texttt{test\_matroid\_ss.py} (\texttt{pytest -q -W error}, $7/7$ passing in $2.79\,\text{s}$) independently re-verifies all three Farkas identities using \texttt{sympy.Rational}, checks the combinatorial antichain, connectivity, and automorphism-group properties of $A$, $F$, and $Q$, verifies the $\tau$-swap structural precondition of $B_2$, and re-runs all $36$ negative controls.
+
+\subsection{Layer 3: Standalone Pure-\texorpdfstring{\texttt{Init}}{Init} Lean 4.36.0 Kernel Formalization}
+We formalized the complete multi-block polymatroid semantics and all three world-record theorems in standalone Lean~4.36.0 (\texttt{lean/}, zero Mathlib imports, compiled with \texttt{-DwarningAsError=true}):
+\begin{itemize}
+  \item \texttt{MatroidSSCore.lean} defines the abstract \texttt{BlockPolymatroid} and \texttt{SymMultiBlockScheme} structures, proves the $\tau$-swap invariance theorem (\texttt{two\_\allowbreak copy\_\allowbreak ci\_\allowbreak swap\_\allowbreak invariant}), implements an $O(d)$ depth-$13$ binary coefficient tree (\texttt{CoeffTree}) and representative tree (\texttt{NatTree}) with exact structural-induction soundness proofs (\texttt{eval\_\allowbreak add}, \texttt{eval\_\allowbreak of\_\allowbreak isAllZero}), and proves the master theorem \texttt{verifyDualCert\_\allowbreak sound}: whenever \texttt{verifyDualCert c = true}, every \texttt{SymMultiBlockScheme} satisfies $c.N \cdot h_0(1) \le c.D \cdot R$.
+  Every mask in every rule carries an explicit group-element witness $(o, g_{\mathrm{idx}})$ checked via \texttt{applyPerm}, ensuring zero trusted orbit tables.
+  \item \texttt{CertA.lean} ($43.3\,\text{s}$), \texttt{CertF.lean} ($106.0\,\text{s}$), and \texttt{CertQ.lean} ($129.9\,\text{s}$) prove \texttt{verifyDualCert cert = true} via pure kernel reduction (\texttt{by decide}, zero \texttt{native\_decide}) and deduce:
+  \begin{itemize}
+    \item \texttt{PortA.matroid\_A\_world\_record}: $202 \cdot h_0(1) \le 177 \cdot R$ (plus \texttt{beats\_standing} and \texttt{superadditive}),
+    \item \texttt{PortF.matroid\_F\_world\_record}: $25 \cdot h_0(1) \le 22 \cdot R$ (plus \texttt{beats\_standing} and \texttt{superadditive}),
+    \item \texttt{PortQ.matroid\_Q\_world\_record}: $67 \cdot h_0(1) \le 59 \cdot R$ (plus \texttt{beats\_standing} and \texttt{superadditive}).
+  \end{itemize}
+  \item \texttt{MatroidSSWorldRecords.lean} ($1.7\,\text{s}$) additionally kernel-verifies all nine symmetry groups ($G_8, G_{B_1}, G_{B_2}$ for $A, F, Q$) via \texttt{groups\_A\_valid}, \texttt{groups\_F\_valid}, and \texttt{groups\_Q\_valid}.
+  \item \texttt{AuditAxioms.lean} runs \texttt{\#print axioms} on every exported theorem, confirming strictly the standard Lean core axioms \texttt{[propext, Classical.choice, Quot.sound]} for the world-record theorems (and \texttt{[propext]} alone for the three symmetry-group theorems), with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, and zero \texttt{Lean.trustCompiler}.
+\end{itemize}
+
+\section{Empirical Boundaries, Null Results, and Open Problems}
+\label{sec:boundaries}
+
+To map the scope of Resolution--Multiplicity coupling honestly, we also conducted systematic experiments on the remaining five classic rank-$4$ $8$-element matroid ports ($A^*, F^*, \hat{F}, Q^*$ and the V\'amos port $V_0$) as well as higher-order augmentations on $A, F, Q$:
+\begin{enumerate}
+  \item \textbf{Plateau on $A^*, F^*, \hat{F}, Q^*$, and $V_0$:} Across more than $40$ distinct $2$-block and $3$-block Resolution--Multiplicity couplings (including nested two-step unlumped/lumped hybrids), all four remaining non-V\'amos ports plateaued at G\"urp\i nar's standing bounds ($52/45$, $8/7$, $23/20$, $8/7$), and V\'amos $V_0$ plateaued at G\"urp\i nar and Romashchenko's $561/491$~\cite{gurpinar2019use}.
+  Structurally, G\"urp\i nar's Theorem~4.6 already used \emph{two-step sequential} copy trees for $A^*, F^*, \hat{F}, Q^*$, whereas $A, F, Q$ used single-mode $B_1$ or $B_2$ blocks, leaving the complementary Resolution--Multiplicity axis completely unexploited.
+  \item \textbf{Base-$8$ Zhang--Yeung Saturation on $A, F, Q$:} Scanning all $36$ singleton and pair subsets of $\{0,\dots,7\}$ revealed $0$ Zhang--Yeung violations on the coupled optima of $A$ ($202/177$) and $F$ ($25/22$). On $Q$ ($67/59$), $36$ base-$8$ Zhang--Yeung violations appeared on the initial primal optimum (worst violation $-0.015254$), but adding all violated Zhang--Yeung cuts eliminated every violation while keeping the exact objective invariant at $67/59$.
+\end{enumerate}
+
+Two natural open directions emerge directly from our results: (i) extending multi-block coupling to $13$- or $14$-variable blocks (e.g., coupling $B_1$ with a $3$-copy lumped $14$-variable block $B_3$ on $A, F, Q$, or coupling distinct sequential copy trees on $A^*, F^*, \hat{F}, Q^*, V_0$), and (ii) investigating whether coupled multi-block projections yield comparable strict super-additivity on non-Shannon bounds for hat-guessing numbers~\cite{gurpinar2024bounds} and network coding capacities.
+
+\paragraph{AI-Assisted Research Disclosure.}
+Computational search, dual certificate extraction, zero-float verification tooling, and Lean~4 proof engineering were carried out with AI assistance under human direction; every mathematical claim in this manuscript is unconditionally verified by independent exact integer arithmetic and the Lean~4.36.0 kernel without trusting any heuristic search step.
+
+\begin{thebibliography}{12}
+
+\bibitem{beimel2008matroids}
+A.~Beimel, N.~Livne, and C.~Padr\'o,
+``Matroids can be far from ideal secret sharing,''
+in \emph{Proc.\ 5th Theory of Cryptography Conference (TCC 2008)}, LNCS 4948, pp.~194--212, Springer, 2008.
+
+\bibitem{beimel2011secret}
+A.~Beimel,
+``Secret-sharing schemes: A survey,''
+in \emph{Proc.\ 3rd Int.\ Workshop on Coding and Cryptology (IWCC 2011)}, LNCS 6639, pp.~11--46, Springer, 2011.
+
+\bibitem{brickell1991classification}
+E.~F.~Brickell and D.~M.~Davenport,
+``On the classification of ideal secret sharing schemes,''
+\emph{Journal of Cryptology}, vol.~4, no.~2, pp.~123--134, 1991.
+
+\bibitem{dougherty2011nonshannon}
+R.~Dougherty, C.~Freiling, and K.~Zeger,
+``Non-Shannon information inequalities in four random variables,''
+\emph{arXiv:1104.3602}, 2011.
+
+\bibitem{farras2020improving}
+O.~Farr\`as, T.~Kaced, S.~Mart\'{\i}n, and C.~Padr\'o,
+``Improving the linear programming technique in the search for lower bounds in secret sharing,''
+\emph{IEEE Transactions on Information Theory}, vol.~66, no.~11, pp.~7088--7100, 2020.
+
+\bibitem{gurpinar2019use}
+E.~G\"urp\i nar and A.~Romashchenko,
+``How to use undiscovered information inequalities: Direct applications of the copy lemma,''
+in \emph{Proc.\ IEEE Int.\ Symp.\ on Information Theory (ISIT 2019)}, pp.~1377--1381, 2019; \emph{arXiv:1901.07476}.
+
+\bibitem{gurpinar2022bounds}
+E.~G\"urp\i nar,
+``Bounds on secret sharing for matroid ports using the copy lemma,''
+in \emph{Proc.\ IEEE Int.\ Symp.\ on Information Theory (ISIT 2022)}, pp.~2785--2790, 2022; \emph{arXiv:2201.11656}.
+
+\bibitem{gurpinar2024bounds}
+E.~G\"urp\i nar,
+``Bounds on guessing numbers and secret sharing,''
+\emph{Kybernetika}, vol.~60, no.~5, pp.~553--583, 2024; DOI: \texttt{10.14736/kyb-2024-5-0553}; \emph{arXiv:2310.09232}.
+
+\bibitem{ingleton1971representation}
+A.~W.~Ingleton,
+``Representation of matroids,''
+in \emph{Combinatorial Mathematics and its Applications}, D.~J.~A.~Welsh, Ed., pp.~149--167, Academic Press, 1971.
+
+\bibitem{marti2010secret}
+J.~Mart\'{\i}-Farr\'e and C.~Padr\'o,
+``On secret sharing schemes, matroids and polymatroids,''
+\emph{Journal of Mathematical Cryptology}, vol.~4, no.~2, pp.~95--120, 2010.
+
+\bibitem{matus1999matroid}
+F.~Mat\'u\v{s},
+``Matroid representations by partitions,''
+\emph{Discrete Mathematics}, vol.~203, no.~1--3, pp.~169--194, 1999.
+
+\bibitem{metcalf2011improved}
+J.~R.~Metcalf-Burton,
+``Improved upper bounds for the information rates of the secret sharing schemes induced by the V\'amos matroid,''
+\emph{Discrete Mathematics}, vol.~311, no.~8--9, pp.~651--662, 2011.
+
+\bibitem{oxley2011matroid}
+J.~Oxley,
+\emph{Matroid Theory}, 2nd ed., Oxford University Press, 2011.
+
+\bibitem{zhang1998characterization}
+Z.~Zhang and R.~W.~Yeung,
+``On characterization of entropy function via information inequalities,''
+\emph{IEEE Transactions on Information Theory}, vol.~44, no.~4, pp.~1440--1452, 1998.
+
+\end{thebibliography}
+
+\end{document}
