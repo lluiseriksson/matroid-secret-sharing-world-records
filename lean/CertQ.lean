@@ -3,7 +3,7 @@ import MatroidSSCore
 /-!
 # CertQ: Lean 4.36.0 Kernel-Verified World Record for Matroid Port `Q`
   sigma(Q) >= 67/59  (strictly beats standing record 17/15, Gurpinar 2022/2024)
-  Strict super-additivity: 67/59 > max(B1=26/23, B2=17/15).
+  Strict coupling synergy: 67/59 > max(B1=26/23, B2=17/15).
   Exact integer Farkas identity: 14817452 * H(S_0) <= 13048204 * R (scale = 221156, |W| = 3313, |U| = 620).
 -/
 
@@ -4086,12 +4086,12 @@ theorem matroid_Q_world_record
   change (14817452 : Int) * S.h0 1 ≤ (13048204 : Int) * S.R at h
   omega
 
-/-- Strict improvement over standing record 17/15 (Gurpinar ISIT 2022 / Kybernetika 2024 Thm 4.6). -/
+/-- Strict improvement over standing record 17/15 (Gurpinar ISIT 2022 / Kybernetika 2024 Thm 4.2 / arXiv:2310.09232 Thm 4.6). -/
 theorem matroid_Q_beats_standing :
     (67 : Nat) * 15 > 17 * 59 := by
   decide
 
-/-- Strict super-additivity over single-block ceilings B1=26/23 and B2=17/15. -/
+/-- Strict coupling synergy over single-block ceilings B1=26/23 and B2=17/15. -/
 theorem matroid_Q_superadditive :
     (67 : Nat) * 23 > 26 * 59 ∧
     (67 : Nat) * 15 > 17 * 59 := by

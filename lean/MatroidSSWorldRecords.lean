@@ -12,8 +12,8 @@ zero `native_decide`, standard Lean core axioms only):
   1. Port A = port(AG(3,2)') : 202 * H(S_0) <= 177 * R  (beats 57/50, Gurpinar 2022/2024)
   2. Port F = port(F_8)      :  25 * H(S_0) <=  22 * R  (beats 17/15, Gurpinar 2022/2024)
   3. Port Q = port(Q_8)      :  67 * H(S_0) <=  59 * R  (beats 17/15, Gurpinar 2022/2024)
-along with strict improvement over Gurpinar (ISIT 2022 / Kybernetika 2024 Thm 4.6),
-strict super-additivity over single-block ceilings, kernel verification of all base
+along with strict improvement over Gurpinar (ISIT 2022 / Kybernetika 2024 Thm 4.2 / arXiv:2310.09232 Thm 4.6),
+strict coupling synergy over single-block ceilings, kernel verification of all base
 and block symmetry groups, and the Shannon-level 2-copy CI swap-invariance lemma.
 -/
 

@@ -166,7 +166,7 @@ def generate_port(port):
 /-!
 # Cert{port}: Lean 4.36.0 Kernel-Verified World Record for Matroid Port `{port}`
   sigma({port}) >= {t_num}/{t_den}  (strictly beats standing record {s_num}/{s_den}, Gurpinar 2022/2024)
-  Strict super-additivity: {t_num}/{t_den} > max(B1={b1_num}/{b1_den}, B2={b2_num}/{b2_den}).
+  Strict coupling synergy: {t_num}/{t_den} > max(B1={b1_num}/{b1_den}, B2={b2_num}/{b2_den}).
   Exact integer Farkas identity: {N} * H(S_0) <= {D} * R (scale = {scale}, |W| = {len(ineq_lines)}, |U| = {len(eq_lines)}).
 -/
 
@@ -226,12 +226,12 @@ theorem matroid_{port}_world_record
   change ({N} : Int) * S.h0 1 ≤ ({D} : Int) * S.R at h
   omega
 
-/-- Strict improvement over standing record {s_num}/{s_den} (Gurpinar ISIT 2022 / Kybernetika 2024 Thm 4.6). -/
+/-- Strict improvement over standing record {s_num}/{s_den} (Gurpinar ISIT 2022 / Kybernetika 2024 Thm 4.2 / arXiv:2310.09232 Thm 4.6). -/
 theorem matroid_{port}_beats_standing :
     ({t_num} : Nat) * {s_den} > {s_num} * {t_den} := by
   decide
 
-/-- Strict super-additivity over single-block ceilings B1={b1_num}/{b1_den} and B2={b2_num}/{b2_den}. -/
+/-- Strict coupling synergy over single-block ceilings B1={b1_num}/{b1_den} and B2={b2_num}/{b2_den}. -/
 theorem matroid_{port}_superadditive :
     ({t_num} : Nat) * {b1_den} > {b1_num} * {t_den} ∧
     ({t_num} : Nat) * {b2_den} > {b2_num} * {t_den} := by

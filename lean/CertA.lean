@@ -3,7 +3,7 @@ import MatroidSSCore
 /-!
 # CertA: Lean 4.36.0 Kernel-Verified World Record for Matroid Port `A`
   sigma(A) >= 202/177  (strictly beats standing record 57/50, Gurpinar 2022/2024)
-  Strict super-additivity: 202/177 > max(B1=57/50, B2=17/15).
+  Strict coupling synergy: 202/177 > max(B1=57/50, B2=17/15).
   Exact integer Farkas identity: 3232 * H(S_0) <= 2832 * R (scale = 16, |W| = 1156, |U| = 280).
 -/
 
@@ -1582,12 +1582,12 @@ theorem matroid_A_world_record
   change (3232 : Int) * S.h0 1 ≤ (2832 : Int) * S.R at h
   omega
 
-/-- Strict improvement over standing record 57/50 (Gurpinar ISIT 2022 / Kybernetika 2024 Thm 4.6). -/
+/-- Strict improvement over standing record 57/50 (Gurpinar ISIT 2022 / Kybernetika 2024 Thm 4.2 / arXiv:2310.09232 Thm 4.6). -/
 theorem matroid_A_beats_standing :
     (202 : Nat) * 50 > 57 * 177 := by
   decide
 
-/-- Strict super-additivity over single-block ceilings B1=57/50 and B2=17/15. -/
+/-- Strict coupling synergy over single-block ceilings B1=57/50 and B2=17/15. -/
 theorem matroid_A_superadditive :
     (202 : Nat) * 50 > 57 * 177 ∧
     (202 : Nat) * 15 > 17 * 177 := by
